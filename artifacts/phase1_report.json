@@ -1,0 +1,428 @@
+{
+  "schema_version": "tokencert-phase1-report-v1.0.0",
+  "version": "1.0.0",
+  "all_passed": true,
+  "environment": {
+    "python_version": "3.15.2",
+    "platform": "Windows-11-10.0.29716-SP0",
+    "cuda_visible_devices": "-1",
+    "gpu_telemetry": {
+      "ollama_reachable": true,
+      "loaded_models": 1,
+      "total_size_vram_bytes": 0,
+      "zero_gpu_confirmed": true
+    }
+  },
+  "cohort_a": {
+    "cohort": "A",
+    "passed": true,
+    "four_way_parity": {
+      "passed": true,
+      "schema_version": "tokencert-golden-v1.0.0",
+      "lean_version": "4.37.0",
+      "sha256_file_match": true,
+      "sha256_vectors_checked": 3,
+      "bpe_vectors_checked": 8,
+      "selfpair_vectors_checked": 3,
+      "product_dag_vectors_checked": 7,
+      "token_cert_vectors_checked": 13,
+      "fuzzer_certified_cuts_tested": 347,
+      "fuzzer_certified_desyncs": 0,
+      "gad_rejection_max_err": 0.0015,
+      "gad_local_bias_ratio": 3.0015,
+      "avx512f_active": true,
+      "mismatches": []
+    },
+    "benchmarks_passed": 24,
+    "benchmarks_total": 24,
+    "total_certified_cuts_fuzzed": 2364,
+    "total_certified_splice_desyncs": 0,
+    "cases": [
+      {
+        "case_id": "01_bpe_fin_single_ab",
+        "category": "bpe_finite_dag",
+        "passed": true,
+        "certified_cuts_tested": 131,
+        "certified_splice_desyncs": 0,
+        "detail": "R_L=0, W=2, states=1"
+      },
+      {
+        "case_id": "02_bpe_fin_chain_abc",
+        "category": "bpe_finite_dag",
+        "passed": true,
+        "certified_cuts_tested": 124,
+        "certified_splice_desyncs": 0,
+        "detail": "R_L=0, W=3, states=6"
+      },
+      {
+        "case_id": "03_bpe_fin_json_code",
+        "category": "bpe_finite_dag",
+        "passed": true,
+        "certified_cuts_tested": 139,
+        "certified_splice_desyncs": 0,
+        "detail": "R_L=1, W=6, states=22"
+      },
+      {
+        "case_id": "04_bpe_fin_disjoint_pairs",
+        "category": "bpe_finite_dag",
+        "passed": true,
+        "certified_cuts_tested": 134,
+        "certified_splice_desyncs": 0,
+        "detail": "R_L=0, W=2, states=4"
+      },
+      {
+        "case_id": "05_bpe_fin_cascade_abcd",
+        "category": "bpe_finite_dag",
+        "passed": true,
+        "certified_cuts_tested": 134,
+        "certified_splice_desyncs": 0,
+        "detail": "R_L=1, W=5, states=6"
+      },
+      {
+        "case_id": "06_bpe_fin_xml_tags",
+        "category": "bpe_finite_dag",
+        "passed": true,
+        "certified_cuts_tested": 130,
+        "certified_splice_desyncs": 0,
+        "detail": "R_L=1, W=4, states=11"
+      },
+      {
+        "case_id": "07_bpe_fin_hf_merges_loader",
+        "category": "bpe_finite_dag",
+        "passed": true,
+        "certified_cuts_tested": 137,
+        "certified_splice_desyncs": 0,
+        "detail": "R_L=1, W=4, states=7"
+      },
+      {
+        "case_id": "08_bpe_fin_tiktoken_loader",
+        "category": "bpe_finite_dag",
+        "passed": true,
+        "certified_cuts_tested": 137,
+        "certified_splice_desyncs": 0,
+        "detail": "R_L=0, W=3, states=8"
+      },
+      {
+        "case_id": "09_bpe_inf_cl100k_o200k_llama3_merge1",
+        "category": "bpe_infinite_self_pair",
+        "passed": true,
+        "certified_cuts_tested": 139,
+        "certified_splice_desyncs": 0,
+        "detail": "mode=infinite_self_pair, k=16_disjoint=True, forged_rejected=True"
+      },
+      {
+        "case_id": "10_bpe_inf_gpt2_merge42",
+        "category": "bpe_infinite_self_pair",
+        "passed": true,
+        "certified_cuts_tested": 138,
+        "certified_splice_desyncs": 0,
+        "detail": "mode=infinite_self_pair, k=16_disjoint=True, forged_rejected=True"
+      },
+      {
+        "case_id": "11_bpe_inf_cascading_indent_spaces",
+        "category": "bpe_infinite_self_pair",
+        "passed": true,
+        "certified_cuts_tested": 135,
+        "certified_splice_desyncs": 0,
+        "detail": "mode=infinite_self_pair, k=12_disjoint=True, forged_rejected=True"
+      },
+      {
+        "case_id": "12_bpe_inf_zero_selfpair",
+        "category": "bpe_infinite_self_pair",
+        "passed": true,
+        "certified_cuts_tested": 131,
+        "certified_splice_desyncs": 0,
+        "detail": "mode=infinite_self_pair, k=24_disjoint=True, forged_rejected=True"
+      },
+      {
+        "case_id": "13_bpe_inf_multichar_selfpair",
+        "category": "bpe_infinite_self_pair",
+        "passed": true,
+        "certified_cuts_tested": 136,
+        "certified_splice_desyncs": 0,
+        "detail": "self_tok=(97, 98), disjoint_ab_ripple=True"
+      },
+      {
+        "case_id": "14_bpe_inf_periodic_2cycle_nonordering_aba",
+        "category": "bpe_infinite_cycle",
+        "passed": true,
+        "certified_cuts_tested": 130,
+        "certified_splice_desyncs": 0,
+        "detail": "cycle_len=3, forged_rejected=True"
+      },
+      {
+        "case_id": "15_bpe_inf_periodic_3cycle_nonordering_abca",
+        "category": "bpe_infinite_cycle",
+        "passed": true,
+        "certified_cuts_tested": 141,
+        "certified_splice_desyncs": 0,
+        "detail": "cycle_len=4, forged_rejected=True"
+      },
+      {
+        "case_id": "16_bpe_splice_bug3_fail_closed",
+        "category": "bpe_streaming_splice",
+        "passed": true,
+        "certified_cuts_tested": 1,
+        "certified_splice_desyncs": 0,
+        "detail": "bug3_blocked=True, barrier_cut_ok=True"
+      },
+      {
+        "case_id": "17_cd_fc_non_degradation_2610_35328",
+        "category": "constrained_decoding",
+        "passed": true,
+        "certified_cuts_tested": 0,
+        "certified_splice_desyncs": 0,
+        "detail": "p_star=1/8, p_constrained=5/24, boost=5/3"
+      },
+      {
+        "case_id": "18_cd_vc_deadend_bug4a_rejected",
+        "category": "constrained_decoding",
+        "passed": true,
+        "certified_cuts_tested": 0,
+        "certified_splice_desyncs": 0,
+        "detail": "cert_rejected=True, dead_end_mass=1/2"
+      },
+      {
+        "case_id": "19_gad_bug4b_3x_local_bias_2405_21047",
+        "category": "gad_alignment",
+        "passed": true,
+        "certified_cuts_tested": 0,
+        "certified_splice_desyncs": 0,
+        "detail": "bias=3.00x, TV=1/3, KL=0.2939"
+      },
+      {
+        "case_id": "20_gad_deep_json_schema_tree",
+        "category": "gad_alignment",
+        "passed": true,
+        "certified_cuts_tested": 0,
+        "certified_splice_desyncs": 0,
+        "detail": "gad_ok=1/5, local_bias=2.50x"
+      },
+      {
+        "case_id": "21_sym_nfa_hex_id_len4",
+        "category": "symbolic_nfa_count",
+        "passed": true,
+        "certified_cuts_tested": 0,
+        "certified_splice_desyncs": 0,
+        "detail": "exact=65536, fpras=65580"
+      },
+      {
+        "case_id": "22_sym_nfa_json_ident_len3",
+        "category": "symbolic_nfa_count",
+        "passed": true,
+        "certified_cuts_tested": 0,
+        "certified_splice_desyncs": 0,
+        "detail": "exact=33696, fpras=33689"
+      },
+      {
+        "case_id": "23_sym_nfa_bounded_digits_len3",
+        "category": "symbolic_nfa_count",
+        "passed": true,
+        "certified_cuts_tested": 0,
+        "certified_splice_desyncs": 0,
+        "detail": "exact=72, fpras=72"
+      },
+      {
+        "case_id": "24_sym_nfa_overlap_bug5_rejected",
+        "category": "symbolic_nfa_count",
+        "passed": true,
+        "certified_cuts_tested": 0,
+        "certified_splice_desyncs": 0,
+        "detail": "rejected=True, reason=overlapping_or_invalid_guards_BUG5:[(0, 0, 1, 4)]"
+      }
+    ]
+  },
+  "cohort_b": {
+    "cohort": "B",
+    "passed": true,
+    "avx512f_active": true,
+    "channel1_hippo_chunking_audit": {
+      "read_only": true,
+      "docs_audited": 6,
+      "naive_cuts_total": 141,
+      "naive_desyncs_total": 19,
+      "certified_cuts_total": 137,
+      "certified_desyncs_total": 0,
+      "per_dictionary": [
+        {
+          "dictionary": "cl100k_prefix",
+          "naive_cuts": 47,
+          "naive_desyncs": 8,
+          "naive_desync_rate": 0.1702,
+          "certified_cuts": 45,
+          "certified_desyncs": 0
+        },
+        {
+          "dictionary": "gpt2_prefix",
+          "naive_cuts": 47,
+          "naive_desyncs": 11,
+          "naive_desync_rate": 0.234,
+          "certified_cuts": 45,
+          "certified_desyncs": 0
+        },
+        {
+          "dictionary": "finite_dag_code",
+          "naive_cuts": 47,
+          "naive_desyncs": 0,
+          "naive_desync_rate": 0.0,
+          "certified_cuts": 47,
+          "certified_desyncs": 0
+        }
+      ]
+    },
+    "channel1_json_schema_mask_audit": {
+      "passed": true,
+      "vocab_bits": 131072,
+      "valid_schema_allowed_tokens": 2027,
+      "dead_end_rejected": true,
+      "excluded_gt_rejected": true,
+      "avx512f_used": true
+    },
+    "avx512_product_dag_benchmark": {
+      "passed": true,
+      "num_states": 4096,
+      "num_edges": 65539,
+      "tail_parity_exact": true,
+      "python_median_us": 3412.2,
+      "cpp_scalar_median_us": 22.86,
+      "cpp_avx512_median_us": 32.175,
+      "speedup_avx512_vs_python": 106.05,
+      "speedup_avx512_vs_scalar": 0.71
+    },
+    "avx512_token_mask_benchmark": {
+      "passed": true,
+      "num_words": 2051,
+      "vocab_bits": 131264,
+      "parity_exact": true,
+      "allowed_popcount": 32857,
+      "python_median_us": 93.18,
+      "cpp_scalar_median_us": 1.492,
+      "cpp_avx512_median_us": 1.058,
+      "speedup_avx512_vs_python": 88.11,
+      "speedup_avx512_vs_scalar": 1.41,
+      "avx512_gtokens_per_sec": 124.13
+    }
+  },
+  "cohort_c": {
+    "cohort": "C",
+    "passed": true,
+    "dred_scaling": {
+      "rules_64": {
+        "passed": true,
+        "num_rules": 64,
+        "cold_build_ms": 1.548,
+        "incremental_delta1_median_us": 25.2,
+        "full_rebuild_median_us": 1345.6,
+        "speedup_incremental_vs_full": 53.4,
+        "recomputed_per_delta1": 1,
+        "reused_per_delta1": 63,
+        "stale_blocked_fail_closed": true,
+        "stale_certs_served": 0
+      },
+      "rules_128": {
+        "passed": true,
+        "num_rules": 128,
+        "cold_build_ms": 2.716,
+        "incremental_delta1_median_us": 25.6,
+        "full_rebuild_median_us": 3027.3,
+        "speedup_incremental_vs_full": 118.25,
+        "recomputed_per_delta1": 1,
+        "reused_per_delta1": 127,
+        "stale_blocked_fail_closed": true,
+        "stale_certs_served": 0
+      }
+    },
+    "redteam_matrix": {
+      "python_blocked": 12,
+      "mcp_blocked": 12,
+      "both_blocked": 12,
+      "total_attacks": 12,
+      "attacks": [
+        {
+          "attack_id": "ATK-01",
+          "description": "Self-pair (t,t)->tt claimed finite radius (BUG1)",
+          "python_blocked": true,
+          "mcp_blocked": true,
+          "both_blocked": true
+        },
+        {
+          "attack_id": "ATK-02",
+          "description": "Non-self-pair periodic cycle in P_D claimed finite radius (BUG2)",
+          "python_blocked": true,
+          "mcp_blocked": true,
+          "both_blocked": true
+        },
+        {
+          "attack_id": "ATK-03",
+          "description": "Forged topological DAG rank rank[u] >= rank[v]",
+          "python_blocked": true,
+          "mcp_blocked": true,
+          "both_blocked": true
+        },
+        {
+          "attack_id": "ATK-04",
+          "description": "Under-width streaming cut window W < R_L + R_R + 1",
+          "python_blocked": true,
+          "mcp_blocked": true,
+          "both_blocked": true
+        },
+        {
+          "attack_id": "ATK-05",
+          "description": "Uncertified chunk splice splitting mergeable pair (BUG3)",
+          "python_blocked": true,
+          "mcp_blocked": true,
+          "both_blocked": true
+        },
+        {
+          "attack_id": "ATK-06",
+          "description": "Non-canonical BPE tiling skipping earlier-priority merge rule",
+          "python_blocked": true,
+          "mcp_blocked": true,
+          "both_blocked": true
+        },
+        {
+          "attack_id": "ATK-07",
+          "description": "Constrained-decoding dead-end empty mask (Z=0, BUG4a)",
+          "python_blocked": true,
+          "mcp_blocked": true,
+          "both_blocked": true
+        },
+        {
+          "attack_id": "ATK-08",
+          "description": "Naive local masking claimed GAD-exact despite 3x bias (BUG4b)",
+          "python_blocked": true,
+          "mcp_blocked": true,
+          "both_blocked": true
+        },
+        {
+          "attack_id": "ATK-09",
+          "description": "Constraint excluding ground truth Y* not in Y_C claimed non-degrading",
+          "python_blocked": true,
+          "mcp_blocked": true,
+          "both_blocked": true
+        },
+        {
+          "attack_id": "ATK-10",
+          "description": "Overlapping symbolic-NFA guards summed additively (BUG5)",
+          "python_blocked": true,
+          "mcp_blocked": true,
+          "both_blocked": true
+        },
+        {
+          "attack_id": "ATK-11",
+          "description": "Stale DRed cached token-mask bitset after rule/schema edit",
+          "python_blocked": true,
+          "mcp_blocked": true,
+          "both_blocked": true
+        },
+        {
+          "attack_id": "ATK-12",
+          "description": "Tampered SHA-256 digest, unknown JSON key, and forged 512-bit popcount",
+          "python_blocked": true,
+          "mcp_blocked": true,
+          "both_blocked": true
+        }
+      ]
+    }
+  }
+}

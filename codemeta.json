@@ -1,0 +1,39 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "@type": "SoftwareSourceCode",
+  "name": "TokenCert: Proof-Carrying BPE Left-Ripple Lookbehind Radius, Safe Streaming Cut Splicing & Grammar-Aligned Constrained-Decoding Certifier",
+  "version": "1.0.0",
+  "datePublished": "2026-12-16",
+  "dateModified": "2026-12-16",
+  "license": [
+    "https://spdx.org/licenses/MIT",
+    "https://spdx.org/licenses/CC0-1.0"
+  ],
+  "codeRepository": "https://github.com/inSeas0n/tokencert-frontier",
+  "url": "https://jordanendres.com",
+  "programmingLanguage": [
+    "Lean 4",
+    "C++20",
+    "Python"
+  ],
+  "author": [
+    {
+      "@type": "Person",
+      "givenName": "Jordan D.",
+      "familyName": "Endres",
+      "email": "jdendres93@gmail.com",
+      "@id": "https://orcid.org/0009-0007-1081-324X"
+    }
+  ],
+  "description": "Proof-carrying BPE left-ripple lookbehind radius, safe streaming cut splicing, grammar-aligned constrained-decoding (GAD), and disjoint-guard symbolic-NFA counting certifier with Pure-Init Lean 4.37.0 proofs, Z3 symbolic verification, C++20/AVX-512F checker DLL, and incremental DRed caching. Independent research by Jordan D. Endres; not affiliated with Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.",
+  "keywords": [
+    "BPE",
+    "formal verification",
+    "Lean 4",
+    "Z3",
+    "constrained decoding",
+    "grammar-aligned decoding",
+    "symbolic automata",
+    "AVX-512"
+  ]
+}

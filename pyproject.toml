@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tokencert"
+version = "1.0.0"
+description = "Proof-Carrying BPE Left-Ripple Lookbehind Radius, Safe Streaming Cut Splicing & Grammar-Aligned Constrained-Decoding Certifier"
+readme = "README.md"
+requires-python = ">=3.14"
+license = { text = "MIT" }
+authors = [
+  { name = "Jordan D. Endres", email = "jdendres93@gmail.com" },
+]
+keywords = [
+  "bpe",
+  "tokenization",
+  "formal-verification",
+  "lean4",
+  "z3",
+  "constrained-decoding",
+  "grammar-aligned-decoding",
+  "symbolic-automata",
+  "avx512",
+]
+dependencies = [
+  "z3-solver>=4.13.0",
+]
+
+[project.scripts]
+tokencert = "tokencert.mcp_adapter:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3.0",
+  "ruff>=0.11.0",
+  "ty>=0.0.1a7",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tokencert"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["-ra"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+src = ["src", "tests", "bench", "proofs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.ty.environment]
+extra-paths = [".", "src"]

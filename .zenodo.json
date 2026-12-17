@@ -1,0 +1,36 @@
+{
+  "title": "TokenCert: Proof-Carrying BPE Left-Ripple Lookbehind Radius, Safe Streaming Cut Splicing & Grammar-Aligned Constrained-Decoding Certifier",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "publication_date": "2026-12-16",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Endres, Jordan D.",
+      "orcid": "0009-0007-1081-324X"
+    }
+  ],
+  "description": "TokenCert v1.0.0 is a proof-carrying formal certifier for Byte-Pair Encoding (BPE) left-ripple lookbehind radius, dense streaming cut windows, certified KV-cache/RAG chunk splicing, non-degrading and grammar-aligned constrained decoding (GAD), and disjoint-guard symbolic-NFA counting. Built with a 5-module Pure-Init Lean 4.37.0 proof tower, Z3 symbolic suite, zero-dependency C++20/AVX-512F checker DLL, incremental DRed cache, and 4-way differential verification. Code is licensed MIT; formal proofs and golden vectors are dedicated under CC0-1.0. Independent research by Jordan D. Endres; not affiliated with Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.",
+  "keywords": [
+    "byte-pair-encoding",
+    "formal-verification",
+    "lean4",
+    "z3",
+    "constrained-decoding",
+    "grammar-aligned-decoding",
+    "symbolic-automata",
+    "avx-512"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/inSeas0n/tokencert-frontier",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://jordanendres.com",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}
