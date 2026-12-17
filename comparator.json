@@ -1,0 +1,67 @@
+{
+  "schema_version": "palomar-comparator-v1",
+  "challenge_module": "Challenge",
+  "solution_module": "TokenCert",
+  "theorem_names": [
+    "TokenCert.bpeEncode_flatten",
+    "TokenCert.isCanonicalTiling_unique",
+    "TokenCert.tc1a_selfPair_disjoint_boundaries",
+    "TokenCert.tc1a_refutes_fixed_lookbehind",
+    "TokenCert.tc2a_productDAG_bounds_origin_radius",
+    "TokenCert.bug2_cycle_refutes_dagRank",
+    "TokenCert.cycleWitness_refutes_finite_radius",
+    "TokenCert.tc2b_dense_streaming_cut_window",
+    "TokenCert.tc2b_underwidth_no_guaranteed_cut",
+    "TokenCert.tc3a_certified_cut_splice_eq",
+    "TokenCert.tc3b_subsequential_streaming_commit",
+    "TokenCert.barrier_symbol_certifies_cut",
+    "TokenCert.bug3_uncertified_splice_desync",
+    "TokenCert.tc4a_non_degradation_2610_35328",
+    "TokenCert.tc4a_strict_improvement_2610_35328",
+    "TokenCert.bug4a_deadend_zero_mass_rejected",
+    "TokenCert.tc4a_excluded_ground_truth_rejected",
+    "TokenCert.tc4b_gad_exact_odds_preservation",
+    "TokenCert.bug4b_local_mask_3x_bias_witness",
+    "TokenCert.tc5_disjoint_pair_exact_sum",
+    "TokenCert.tc5_fpras_envelope_sound",
+    "TokenCert.bug5_overlapping_guards_double_count",
+    "TokenCert.dred_dirty_dep_forces_invalidation",
+    "TokenCert.dred_disjoint_dep_allows_reuse",
+    "TokenCert.checkRadiusMode_sound",
+    "TokenCert.checkTokenCert_sound",
+    "TokenCert.finiteRadiusCertWitness_safe",
+    "TokenCert.infiniteSelfPairCertWitness_safe"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true,
+  "lake_dir": "lean",
+  "lean_toolchain": "leanprover/lean4:v4.37.0",
+  "challenge_file": "lean/Challenge.lean",
+  "comparator_hash": "c4b957d541dc39722411bb0829c028b52f7f6015dfea934877d9337ef9de1c2f",
+  "file_sha256": {
+    "lean/Challenge.lean": "32178469f61cccb948eebf0194979a1b09edf28e935f2363729e98e5e569e0b7",
+    "lean/TokenCert.lean": "0725eafff833242704d398750c385674a32a550c1abb91dffd09471a54e85541",
+    "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
+    "lean/lakefile.toml": "10ff86f62c2c0d517baa44ba505c49119eff786b85da119e7a9e4c56b0ef450c",
+    "lean/lake-manifest.json": "fc8a2678bcf488f1573e1dbbf8fac94d517135e94eaeb9e7b7b220a906f2e486"
+  },
+  "paranoid_kernel_receipt": {
+    "lean_check_level": "KERNEL_PARANOID",
+    "kernels_passed": [
+      "con-leche",
+      "con-ron",
+      "lean-kernel-challenge",
+      "leanchecker-paranoid",
+      "nanoda_bin"
+    ],
+    "kernels_skipped": [
+      "lean4lean:incompatible_olean_header_v4.37.0"
+    ],
+    "paranoid_theorems_checked": 28,
+    "note": "100% constructive Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorryAx, 0 native_decide, 0 Classical.choice; 4 zero-axiom, 12 propext-only, 12 <= {propext, Quot.sound}); full NDJSON export of all 28 Challenge.lean theorems replays cleanly across leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
+    "verify_command": "agy-verify publish-audit --repos tokencert-frontier --paranoid --palomar-ready --pretty"
+  }
+}

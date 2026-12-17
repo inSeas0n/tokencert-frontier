@@ -1,9 +1,18 @@
 name = "tokencert"
 version = "1.0.0"
-defaultTargets = ["TokenCert"]
+defaultTargets = ["TokenCert", "Challenge"]
 
 [[lean_lib]]
 name = "TokenCert"
+moreLeanArgs = [
+  "-DwarningAsError=true",
+  "-Dwarn.sorry=true",
+  "-Dlinter.unusedSimpArgs=true",
+  "-Dlinter.unusedVariables=true",
+]
+
+[[lean_lib]]
+name = "Challenge"
 moreLeanArgs = [
   "-DwarningAsError=true",
   "-Dwarn.sorry=true",
