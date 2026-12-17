@@ -1,3 +1,15 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+    <img alt="tokencert-frontier — Verified Results Overview" src="assets/hero-light.svg" width="100%">
+  </picture>
+</p>
+
+<!-- fleet:constellation:start -->
+> **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar II · Silicon & ML](https://jordanendres.com/systems) · `LLM Runtime & Inference` · Related: [`SphereLUT`](https://github.com/inSeas0n/SphereLUT) · [`cover-ttc`](https://github.com/inSeas0n/cover-ttc) · [`dred-egglog`](https://github.com/inSeas0n/dred-egglog) · [`grassmann-lora`](https://github.com/inSeas0n/grassmann-lora) · [Agent Index](llms.txt) · [Full Catalog](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
+<!-- fleet:constellation:end -->
+
 # TokenCert (`v1.0.0`)
 
 **Proof-Carrying BPE Left-Ripple Lookbehind Radius, Safe Streaming Cut Splicing & Grammar-Aligned Constrained-Decoding Certifier**
@@ -123,3 +135,4 @@ uv run --no-sync python -m tokencert mcp-serve
 - **Code:** [MIT License](LICENSE)
 - **Formal Proofs (`lean/`) & Golden Vectors (`artifacts/golden_vectors.*`):** [CC0-1.0 Public Domain Dedication](LICENSE-DATA-CC0)
 - **Author:** Jordan D. Endres — Independent Researcher · ORCID [0009-0007-1081-324X](https://orcid.org/0009-0007-1081-324X) · [jordanendres.com](https://jordanendres.com) · [github.com/inSeas0n/tokencert-frontier](https://github.com/inSeas0n/tokencert-frontier)
+- **AI Assistance:** Built and formally verified with AI engineering assistance from **Gemini 4 Neon xHigh**; all theorems, proofs, C++20 kernels, and tests were mechanically verified by Lean `4.37.0`, Z3, MSVC, and pytest.
