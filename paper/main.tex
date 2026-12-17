@@ -1,0 +1,353 @@
+% SPDX-License-Identifier: CC-BY-4.0
+\documentclass[9pt,letterpaper]{article}
+\usepackage[nature]{jdendres-report}
+\usepackage{tikz}
+
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
+\jdCategory{TOKENIZER FORMAL VERIFICATION \& CONSTRAINED DECODING}
+\jdVersion{v1.0.0}
+\jdDate{December 16, 2026}
+\jdVerify{67 Lean~4.37.0 Thms $\cdot$ 10 Neg.\ Controls $\cdot$ 18/18 Z3}
+\jdLicense{MIT / CC0-1.0 / CC-BY-4.0}
+\jdMetric{124.13 Gtok/s AVX-512 $\cdot$ 118.3$\times$ DRed $\cdot$ 0/2,364 Desyncs}
+\jdRunningTitle{TokenCert: Proof-Carrying BPE Lookbehind, Safe Splicing \& GAD Certification}
+\jdRepo{https://github.com/inSeas0n/tokencert-frontier}{github.com/inSeas0n/tokencert-frontier}
+\jdDoi{https://doi.org/10.5281/zenodo.25314306}{10.5281/zenodo.25314306}
+\jdWeb{https://jordanendres.com}{jordanendres.com}
+\jdTitle{TokenCert: Proof-Carrying BPE Left-Ripple Lookbehind Radius, Safe Streaming Cut Splicing, and Grammar-Aligned Constrained-Decoding Certification}
+\jdSummary{Modern large language model serving stacks routinely splice pre-tokenized KV-cache prefixes, chunk retrieval-augmented generation (RAG) documents across fixed byte windows, and apply local stepwise token masks to enforce JSON or grammar schemas---yet each of these operations silently violates formal soundness under real Byte-Pair Encoding (BPE) dictionaries and autoregressive probability distributions. Here we introduce \textbf{TokenCert} (\texttt{v1.0.0}), a strictly CPU-only (\texttt{0~B} GPU) proof-carrying formal verification and runtime certification suite closing five foundational tokenizer and constrained-decoding hazards. A five-module Pure-\texttt{Init} Lean~4.37.0 proof tower (\texttt{67/67} audited theorems, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Classical.choice}, \texttt{10/10} failing kernel-elaboration negative controls) paired with \texttt{18/18} Z3~\texttt{5.5.0} symbolic laws, witnesses, and synthesis checks certifies: (i)~infinite left-ripple parity divergence induced by self-pair merge rules $(t,t)\to tt$ present at merge~\#1 in \texttt{cl100k}/\texttt{o200k}/\texttt{Llama~3} and merge~\#42 in \texttt{GPT-2} (\texttt{TC1a}); (ii)~finite product-automaton origin radii $R_L$ via strict topological DAG ranks, periodic cycle witnesses for non-ordering dictionaries, and dense streaming cut windows $W \ge R_L + R_R + 1$ (\texttt{TC2a}/\texttt{TC2b}); (iii)~bit-exact certified cut-point splicing $\mathrm{BPE}_D(x\cdot y) = \mathrm{BPE}_D(x) \mathbin{\Vert} \mathrm{BPE}_D(y)$ (\texttt{TC3a}); (iv)~exact rational constrained-decoding non-degradation and bottom-up suffix-mass Grammar-Aligned Decoding (GAD) odds preservation, catching the exact $3\times$ bias of naive local stepwise masking (\texttt{TC4a}/\texttt{TC4b}); and (v)~disjoint-guard symbolic-NFA cardinality counting with exact integer $(1\pm\varepsilon)$ FPRAS envelopes and incremental \texttt{DRed} cache invalidation (\texttt{TC5}). A zero-dependency C++20/\texttt{AVX-512F}+\texttt{VPOPCNTDQ} engine verified \texttt{100\%} bit-exact in 4-way differential parity (\texttt{0/2,364} fuzzed certified cut desyncs) executes \texttt{128K}-vocabulary mask filtering at \texttt{124.13~Gtokens/s} ($1.058\,\mu\mathrm{s}$, $88.11\times$ vs.\ Python, $1.41\times$ vs.\ scalar), checks \texttt{65,539}-edge product DAGs in $32.18\,\mu\mathrm{s}$ ($106.05\times$ vs.\ Python), accelerates $\delta=1$ \texttt{DRed} recertification by $118.25\times$ at \texttt{128} rules (\texttt{0} stale certificates), eliminates \texttt{19} naive RAG chunking desyncs (\texttt{137/137} certified cuts exact), and blocks \texttt{12/12} adversarial red-team attacks across both Python shims and MCP JSON-RPC~2.0.}
+
+\begin{document}
+\jdMakeTitle
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\naturefullwidth]{assets/fig1_tokencert_hybrid.pdf}
+  \jdcaptiontwo{Proof-carrying BPE lookbehind certification, RAG chunking desync elimination, and bare-metal AVX-512F / DRed throughput.}{\textbf{a}, Nano Banana~3 studio plate depicting segmented token blocks passing through a certified cut gate into the three-stage \textbf{TokenCert} architecture: BPE self-pair left-ripple analysis (\texttt{TC1a}), product-automaton DAG rank certification and dense cut windows (\texttt{TC2a}/\texttt{TC2b}), and bit-exact streaming splicing (\texttt{TC3a}, \texttt{0/2,364} fuzzed desyncs); zero-dependency C++20/\texttt{AVX-512F}+\texttt{VPOPCNTDQ} mask filtering ($1.058\,\mu\mathrm{s}$, \texttt{124.13~Gtok/s}) coupled with incremental \texttt{DRed} cache invalidation ($118.3\times$ at 128 rules); and a 67-theorem Pure-\texttt{Init} Lean~4.37.0 kernel tower with \texttt{18/18} Z3 checks, GAD $3\times$-bias detection, and \texttt{12/12} red-team coverage. \textbf{b}, Cohort~B read-only Channel-1 Hippo Markdown/Code RAG chunking audit across 6 documents: naive fixed-window splitting suffers $17.0\%$ (\texttt{cl100k}) and $23.4\%$ (\texttt{GPT-2}) splice desyncs ($19/141$ total), whereas \textbf{TokenCert} certified cut barriers deliver \texttt{100.0\%} bit-exact fidelity (\texttt{137/137} cuts, \texttt{0} desyncs). \textbf{c}, Native Ryzen~7 9800X3D speedups (\texttt{0~B} GPU): $\delta=1$ \texttt{DRed} recertification achieves $118.3\times$ (128 rules) and $53.4\times$ (64 rules) over full rebuild, product-DAG checking hits $106.1\times$ vs.\ Python, and 128K-vocabulary token masking hits $88.1\times$ vs.\ Python ($1.41\times$ vs.\ C++20 scalar).}
+  \label{fig:tokencert_hero}
+\end{figure*}
+
+% ============================================================================
+\section{Introduction: Five Silent Hazards in LLM Tokenization and Constrained Decoding}
+\label{sec:intro}
+% ============================================================================
+
+Serving stacks for large language models rely on two low-level formal interfaces that are almost universally left unverified: \textbf{Byte-Pair Encoding (BPE)} \cite{sennrich2016bpe} converts raw byte streams into discrete token identifiers, and \textbf{constrained decoding} restricts next-token probability distributions to strings conforming to a target JSON schema, API signature, or context-free grammar. In production inference pipelines---KV-cache prefix splicing, sliding-window streaming tokenization, retrieval-augmented generation (RAG) document chunking, structured output generation, and dynamic schema caching---developers routinely assume locality properties that fail silently:
+
+\begin{enumerate}
+  \item \textbf{Unbounded BPE left-ripple from self-pairs (\texttt{BUG1}):} Production tokenizers (\texttt{cl100k\_base}, \texttt{o200k\_base}, \texttt{Llama~3} from merge~\#1, and \texttt{GPT-2} from merge~\#42) contain effective self-pair merge rules $(t,t)\to tt$ (such as space-space or zero-zero merges). Prepending a single byte $t$ to $t^{2K}$ shifts every internal token boundary from even offsets to odd offsets across arbitrarily long spans \cite{nidhogg2026leftripple}, refuting \emph{every} fixed lookbehind window $L$.
+  \item \textbf{Periodic cycles without self-pairs (\texttt{BUG2}):} Even dictionaries containing zero self-pair rules can fail to possess any finite origin radius $R_L$: non-ordering rule sets such as $[(\texttt{"ab"},\texttt{"a"}),(\texttt{"a"},\texttt{"b"})]$ induce cycles in the disjoint-boundary product automaton $\mathcal{P}_D$ \cite{nidhogg2026leftripple}.
+  \item \textbf{Uncertified KV-cache and RAG chunk splices (\texttt{BUG3}):} Splitting a document or prompt at an arbitrary byte offset $x \cdot y$ causes $\mathrm{BPE}_D(x) \mathbin{\Vert} \mathrm{BPE}_D(y) \neq \mathrm{BPE}_D(x\cdot y)$ whenever a merge spans the boundary, silently corrupting KV-cache reuse and RAG token alignment.
+  \item \textbf{Constrained-decoding dead ends and local-masking bias (\texttt{BUG4a}, \texttt{BUG4b}):} Applying a local per-step token mask can reach dead-end prefixes with zero admissible continuation mass ($Z_t=0$), exclude the ground-truth answer ($Y^\star \notin \mathcal{Y}_{\mathcal{C}}$) violating non-degradation \cite{nguyen2026constrained}, or distort global conditional grammar probabilities by $3\times$ relative to exact Grammar-Aligned Decoding (GAD) \cite{park2024gad}.
+  \item \textbf{Overlapping symbolic-NFA double counting and stale cached masks (\texttt{BUG5}):} Summing transition weights over non-disjoint character-class guards double-counts valid strings during symbolic-automaton cardinality estimation \cite{meel2026symcount}, while mutating a BPE rule or schema without dependency-tracked invalidation serves stale bitmasks.
+\end{enumerate}
+
+\textbf{TokenCert} (\texttt{v1.0.0}) unifies all five problems under a single CPU-only (\texttt{0~B} GPU) proof-carrying architecture (Fig.~\ref{fig:tokencert_hero} and Fig.~\ref{fig:tokencert_arch}):
+\begin{itemize}
+  \item \textbf{Pure-\texttt{Init} Lean~4.37.0 Proof Tower \& Z3 Symbolic Suite:} Five standalone \texttt{Init}-only Lean~4.37.0 modules (\texttt{67/67} audited theorems, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{native\_decide}, \texttt{0}~\texttt{bv\_decide}, \texttt{0}~\texttt{grind}, \texttt{0}~\texttt{Classical.choice}) plus \texttt{10/10} failing negative controls (\texttt{rc=1}) and \texttt{18/18} Z3~\texttt{5.5.0} laws, witnesses, and synthesis checks.
+  \item \textbf{4-Way Semantic-Fidelity Parity (\texttt{SCI = $\infty$} Closure):} Deterministic Lean-emitted golden vectors (\texttt{artifacts/golden\_vectors.json}, SHA-256 pinned) verified bit-for-bit against a zero-dependency C++20/\texttt{AVX-512F}+\texttt{VPOPCNTDQ} DLL, a pure-Python zero-TCB checker mirror, and a live prepend-fuzzer / grammar-tree sampler (\texttt{0/2,364} fuzzed certified cut desyncs).
+  \item \textbf{High-Throughput Runtime Enforcement \& Dual-Surface Guard:} \texttt{124.13~Gtokens/s} 128K-vocabulary token masking ($1.058\,\mu\mathrm{s}$), $118.25\times$ incremental \texttt{DRed} recertification at 128 rules (\texttt{0} stale masks), \texttt{137/137} exact RAG cuts (\texttt{19} naive desyncs eliminated), and \texttt{12/12} adversarial attacks blocked fail-closed across both Python shims and a stdio JSON-RPC~2.0 MCP adapter.
+\end{itemize}
+
+\begin{figure*}[!tb]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=stealth, line width=0.8pt]
+  \node[draw=GRBorder, fill=GRMist, rounded corners=3pt, text width=2.6cm, align=center, inner sep=5.5pt] (in) at (0, 0)
+    {\sffamily\footnotesize\bfseries BPE Dict \& Schema\\[-1pt]\scriptsize Merge Rules $D$, Stream $x\cdot y$\\[-1pt]\scriptsize Token Masks \& Grammar};
+
+  \node[draw=GRBlue, fill=GRBlueSoft, rounded corners=3pt, text width=3.2cm, align=center, inner sep=5.5pt] (synth) at (3.85, 0)
+    {\sffamily\footnotesize\bfseries Untrusted Synthesizer\\[-1pt]\scriptsize Product Automaton $\mathcal{P}_D$\\[-1pt]\scriptsize DAG Ranks / Cycle Witness\\[-1pt]\scriptsize GAD Suffix Mass \& Guards};
+
+  \node[draw=GRGreen, fill=AGGreenSoft, rounded corners=3pt, text width=4.0cm, align=center, inner sep=6pt] (chk) at (8.45, 0)
+    {\sffamily\footnotesize\bfseries\color{AGGreenInk} Zero-TCB Checker (C++20 / AVX-512)\\[-1pt]\scriptsize\color{GRBody} Product-DAG Rank ($32.18\,\mu\mathrm{s}$, 65k e)\\[-1pt]\scriptsize\color{GRBody} 128K Mask \& \texttt{vpopcntq} ($1.058\,\mu\mathrm{s}$)\\[-1pt]\scriptsize\color{GRBody} Cut Splicer \& \texttt{DRed} Cache ($118.3\times$)};
+
+  \node[draw=AGVioletInk, fill=AGVioletSoft, rounded corners=3pt, text width=3.1cm, align=center, inner sep=5pt] (shim) at (13.0, 0.85)
+    {\sffamily\footnotesize\bfseries\color{AGVioletInk} Python Drop-In Shim\\[-1pt]\scriptsize\color{GRBody} \texttt{certify\_dictionary}\\[-1pt]\scriptsize\color{GRBody} \texttt{safe\_splice} (Fail-Closed)};
+
+  \node[draw=GRBlueDeep, fill=white, rounded corners=3pt, text width=3.1cm, align=center, inner sep=5pt] (mcp) at (13.0, -0.85)
+    {\sffamily\footnotesize\bfseries\color{GRBlueDeep} JSON-RPC 2.0 MCP\\[-1pt]\scriptsize\color{GRBody} \texttt{tokencert mcp-serve}\\[-1pt]\scriptsize\color{GRBody} 12/12 Red-Team Blocked};
+
+  \node[draw=GRBlue, fill=GRMist, rounded corners=3pt, text width=4.4cm, align=center, inner sep=5pt] (lean) at (4.8, -2.35)
+    {\sffamily\footnotesize\bfseries Pure-\texttt{Init} Lean 4.37.0 Tower (5 Modules)\\[-1pt]\scriptsize 67 Audited Thms (0 \texttt{Classical.choice})\\[-1pt]\scriptsize 10/10 Neg.\ Controls (\texttt{rc=1}) $\cdot$ 18/18 Z3};
+
+  \node[draw=AGGoldInk, fill=AGGoldSoft, rounded corners=3pt, text width=4.2cm, align=center, inner sep=5pt] (parity) at (10.55, -2.35)
+    {\sffamily\footnotesize\bfseries\color{AGGoldInk} 4-Way Semantic-Fidelity Parity\\[-1pt]\scriptsize\color{GRBody} Lean Golden $\leftrightarrow$ AVX-512 $\leftrightarrow$ Py $\leftrightarrow$ Fuzzer\\[-1pt]\scriptsize\color{GRBody} 0/2,364 Desyncs $\cdot$ 3-Way SHA-256 Exact};
+
+  \draw[->, color=GRInk] (in.east) -- (synth.west);
+  \draw[->, color=GRInk] (synth.east) -- (chk.west);
+  \draw[->, color=AGVioletInk] (chk.east) -- (10.9, 0) -- (10.9, 0.85) -- (shim.west);
+  \draw[->, color=GRBlueDeep] (chk.east) -- (10.9, 0) -- (10.9, -0.85) -- (mcp.west);
+  \draw[->, dashed, color=GRBlue] (lean.north) -- (4.8, -1.35) -- (7.6, -1.35) -- (7.6, -0.95);
+  \draw[<->, dashed, color=AGGoldInk] (parity.north) -- (10.55, -1.35) -- (9.3, -1.35) -- (9.3, -0.95);
+\end{tikzpicture}}
+\caption{End-to-end proof-carrying architecture of \textbf{TokenCert} (\texttt{v1.0.0}, strictly \texttt{0~B} GPU). Untrusted synthesis (product-automaton construction, rank/cycle witnesses, GAD suffix masses, and disjoint symbolic guards) feeds a tiny, zero-dependency zero-TCB checker implemented in C++20/\texttt{AVX-512F} and mirrored bit-for-bit in Lean~4.37.0 and Python. Certified outputs gate both drop-in Python shims and the stdio JSON-RPC~2.0 MCP server.}
+\label{fig:tokencert_arch}
+\end{figure*}
+
+% ============================================================================
+\section{Formal Theory: Pure-Init Lean 4.37.0 Proof Tower (TC1--TC5)}
+\label{sec:theory}
+% ============================================================================
+
+Every soundness claim in TokenCert is formalized across five standalone, zero-Mathlib Lean~4.37.0 modules under \texttt{lean/TokenCert/}, audited exhaustively by \texttt{lean/VerifyAxioms.lean} under \texttt{-D warningAsError=true -D warn.sorry=true}. Across all \texttt{67} public theorems, \texttt{\#print axioms} confirms zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}, zero \texttt{Lean.trustCompiler}, zero custom axioms, and zero \texttt{Classical.choice} (every theorem is constructive, relying at most on \texttt{propext} and \texttt{Quot.sound}). Ten adversarial negative controls (\texttt{lean/neg/neg\_01..neg\_10.lean}) drop a single hypothesis or assert a false theorem and fail strictly on Lean kernel elaboration (\texttt{rc=1}, zero syntax or missing-import failures).
+
+\subsection{TC1a: Canonical BPE Tiling and Self-Pair Infinite Left-Ripple}
+
+Let a BPE dictionary $D = [r_0, \dots, r_{m-1}]$ be an ordered list of merge rules $r_i = (a_i, b_i)$ operating on token sequences over a finite byte alphabet $\Sigma$. Starting from singleton byte tokens $\mathrm{initTokens}(s)$, stagewise BPE encoding applies each rule left-to-right via $\mathrm{applyRule}(r_i, \cdot)$ to produce $\mathrm{bpeEncode}(D, s)$. Module~1 (\texttt{BPECanonicalAndSelfPair.lean}, \texttt{29} theorems) proves flatten invariance (\texttt{bpeEncode\_flatten}), monotonic length contraction (\texttt{bpeEncode\_length\_le}), and uniqueness of canonical BPE tilings (\texttt{isCanonicalTiling\_unique}), followed by the exact infinite left-ripple obstruction:
+
+\begin{theorem}[{Self-Pair Infinite Left-Ripple; \texttt{BPECanonicalAndSelfPair.lean}}]
+Let $(t, t) \to tt$ be an effective self-pair merge rule (i.e., $t \cdot t$ survives unmerged prior to the self-pair stage), and denote the internal boundary sets of $t^{2K}$ and $t \cdot t^{2K}$ by $B_{\mathrm{even}}(t, K) := \mathrm{plainEvenBoundaries}(t, K)$ and $B_{\mathrm{odd}}(t, K) := \mathrm{shiftedPrependedBoundaries}(t, K)$. For every integer $K \ge 1$, these internal token boundary sets are strictly disjoint:
+\begin{align}
+  B_{\mathrm{even}}(t, K) &\;\subseteq\; 2\mathbb{N}, \\
+  B_{\mathrm{odd}}(t, K)  &\;\subseteq\; 2\mathbb{N} + 1, \\
+  B_{\mathrm{even}}(t, K) \cap B_{\mathrm{odd}}(t, K) &\;=\; \emptyset,
+\end{align}
+proved in \texttt{tc1a\_\allowbreak selfPair\_\allowbreak disjoint\_\allowbreak boundaries}. Consequently, for \emph{every} fixed lookbehind bound $L \in \mathbb{N}$, choosing $K > L$ produces a strictly shifted boundary beyond distance $L$ (\texttt{tc1a\_\allowbreak refutes\_\allowbreak fixed\_\allowbreak lookbehind}), proving infinite left-ripple radius $R_L = \infty$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+By induction on $K$, \texttt{applyRule\_\allowbreak selfPair\_\allowbreak even} collapses $2K$ adjacent copies of $t$ into $K$ copies of $tt$ with internal boundaries strictly at even byte offsets (\texttt{plainEvenBoundaries\_\allowbreak even}), whereas \texttt{applyRule\_\allowbreak selfPair\_\allowbreak odd} shifts pairing by one byte so internal boundaries lie strictly at odd offsets (\texttt{shiftedPrependedBoundaries\_\allowbreak odd}). Since no natural number is simultaneously even and odd, the boundary sets are disjoint at every position up to $2K$, refuting any candidate finite lookbehind window $L$. Asserting finite radius under a self-pair fails kernel elaboration (\texttt{neg\_01\_\allowbreak selfpair\_\allowbreak claimed\_\allowbreak finite\_\allowbreak radius}, \texttt{rc=1}).
+\end{proof}
+
+\subsection{TC2a--TC2b: Product-Automaton Origin Radius and Dense Cut Windows}
+
+When no effective self-pair exists, finiteness of the left-ripple origin radius $R_L$ is governed by the disjoint-boundary product automaton $\mathcal{P}_D = (V, E)$ \cite{nidhogg2026leftripple}, whose directed edges $(u, v) \in E$ track two offset tokenizations that remain boundary-disjoint across each advancing symbol. Module~2 (\texttt{ProductAutomatonRadiusAndCuts.lean}, \texttt{8} theorems) separates untrusted witness discovery from tiny, checkable certificates:
+
+\begin{theorem}[{Product-Automaton DAG Rank, Cycle Refutation \& Dense Cuts; \texttt{ProductAutomatonRadiusAndCuts.lean}}]
+\leavevmode
+\begin{enumerate}
+  \item \emph{Finite Origin Radius (\texttt{tc2a\_\allowbreak productDAG\_\allowbreak bounds\_\allowbreak origin\_\allowbreak radius}):} If an integer rank array $\mathrm{rank} : V \to \mathbb{N}$ satisfies $\mathrm{rank}[u] < \mathrm{rank}[v] \le R_L$ for every edge $(u,v) \in E$ (\texttt{checkProductDAGRank\_\allowbreak edge\_\allowbreak strict}), then every valid disjoint-boundary path in $\mathcal{P}_D$ has length at most $R_L$ (\texttt{validPath\_\allowbreak rank\_\allowbreak bound}).
+  \item \emph{Cycle Refutation (\texttt{bug2\_\allowbreak cycle\_\allowbreak refutes\_\allowbreak dagRank}, \texttt{cycleWitness\_\allowbreak refutes\_\allowbreak finite\_\allowbreak radius}):} Conversely, any explicit directed cycle $(v_0, v_1, \dots, v_p = v_0)$ in $\mathcal{P}_D$ generates arbitrarily long disjoint-boundary paths (\texttt{consecutiveEdges\_\allowbreak to\_\allowbreak validPath}), refuting every candidate DAG rank certificate and every finite bound $R_L$.
+  \item \emph{Dense Cut Window (\texttt{tc2b\_\allowbreak dense\_\allowbreak streaming\_\allowbreak cut\_\allowbreak window}, \texttt{tc2b\_\allowbreak underwidth\_\allowbreak no\_\allowbreak guaranteed\_\allowbreak cut}):} For bilateral origin radii $(R_L, R_R)$, any streaming synchronization window of width $W \ge R_L + R_R + 1$ guarantees at least one certified cut point; any under-width window $W \le R_L + R_R$ admits a witness with zero guaranteed cuts.
+\end{enumerate}
+\end{theorem}
+
+\noindent Negative controls \texttt{neg\_02\_product\_cycle\_ranked\_acyclic} and \texttt{neg\_03\_\allowbreak underwidth\_\allowbreak cut\_\allowbreak window\_\allowbreak certified} both fail elaboration (\texttt{rc=1}).
+
+\subsection{TC3a--TC3b: Certified Streaming Cut-Point Splicing}
+
+Module~3 (\texttt{StreamingCutSplicing.lean}, \texttt{8} theorems) links stagewise boundary safety to exact chunk-splicing homomorphism. Define a split $(x, y)$ as \texttt{stagewiseCutSafe} under $D$ if, at every rule stage $r_i = (a_i, b_i)$, the last token of the left prefix does not form $r_i$ with the first token of the right suffix.
+
+\begin{theorem}[{Certified Cut-Point Splice Homomorphism; \texttt{StreamingCutSplicing.lean}}]
+Whenever $(x, y)$ satisfies \texttt{stagewiseCutSafe} under $D$---in particular whenever the suffix $y$ begins with a certified barrier byte that never participates as a right merge operand (\texttt{barrier\_symbol\_certifies\_cut})---exact BPE concatenation holds bit-for-bit:
+\begin{equation}
+  \mathrm{bpeEncode}(D, x \cdot y) \;=\; \mathrm{bpeEncode}(D, x) \mathbin{\Vert} \mathrm{bpeEncode}(D, y),
+\end{equation}
+proved in \texttt{tc3a\_certified\_cut\_splice\_eq}, enabling subsequential streaming prefix commits (\texttt{tc3b\_subsequential\_streaming\_commit}). Conversely, splitting an active merge pair induces an explicit desync witness (\texttt{bug3\_uncertified\_splice\_desync}).
+\end{theorem}
+
+\noindent Attempting to equate an uncertified splice or accept a non-canonical tiling fails Lean elaboration (\texttt{neg\_04\_\allowbreak uncertified\_\allowbreak boundary\_\allowbreak splice\_\allowbreak equal}, \texttt{neg\_05\_\allowbreak noncanonical\_\allowbreak tiling\_\allowbreak accepted}, \texttt{rc=1}).
+
+\subsection{TC4a--TC5: Constrained Decoding, GAD, Symbolic-NFA Counting, and DRed}
+
+Modules~4 and~5 (\texttt{ConstrainedDecoding\allowbreak GADAnd\allowbreak SymbolicCount.lean}, \texttt{14} theorems; \texttt{CertificateChecker\allowbreak AndSoundness.lean}, \texttt{8} theorems) formalize exact rational probability renormalization, GAD alignment, disjoint symbolic counting, incremental \texttt{DRed} cache validity, and top-level checker soundness (\texttt{checkTokenCert\_\allowbreak sound}):
+
+\begin{theorem}[{Constrained-Decoding Non-Degradation, Exact GAD \& Disjoint Counting}]
+\leavevmode
+\begin{enumerate}
+  \item \emph{Non-Degradation (\texttt{tc4a\_\allowbreak non\_\allowbreak degradation\_\allowbreak 2610\_\allowbreak 35328}, \texttt{tc4a\_\allowbreak strict\_\allowbreak improvement\_\allowbreak 2610\_\allowbreak 35328}):} For exact positive rational per-step survival masses $0 < Z_t \le 1$ and ground truth $Y^\star \in \mathcal{Y}_{\mathcal{C}}$ \cite{nguyen2026constrained}, $P_{\mathcal{C}}(Y^\star) = P_\theta(Y^\star) / \prod_t Z_t \ge P_\theta(Y^\star)$, with strict improvement whenever any invalid continuation has positive mass ($Z_t < 1$). Dead ends ($Z_t = 0$, \texttt{bug4a\_\allowbreak deadend\_\allowbreak zero\_\allowbreak mass\_\allowbreak rejected}) and excluded ground truth ($Y^\star \notin \mathcal{Y}_{\mathcal{C}}$, \texttt{tc4a\_\allowbreak excluded\_\allowbreak ground\_\allowbreak truth\_\allowbreak rejected}) are rejected fail-closed.
+  \item \emph{GAD Exact Odds vs.\ $3\times$ Local Bias (\texttt{tc4b\_\allowbreak gad\_\allowbreak exact\_\allowbreak odds\_\allowbreak preservation}, \texttt{bug4b\_\allowbreak local\_\allowbreak mask\_\allowbreak 3x\_\allowbreak bias\_\allowbreak witness}):} Weighting each branching step by exact bottom-up grammar-admissible suffix mass \cite{park2024gad} preserves exact conditional odds between valid completions, whereas naive local stepwise masking distorts a canonical asymmetric tree from true odds $1/6$ to $1/2$---an exact $3\times$ probability bias ($\mathrm{TV}=1/3$, $\mathrm{KL}=0.2939$).
+  \item \emph{Disjoint-Guard Symbolic-NFA Counting \& \texttt{DRed} (\texttt{tc5\_\allowbreak disjoint\_\allowbreak pair\_\allowbreak exact\_\allowbreak sum}, \texttt{tc5\_\allowbreak fpras\_\allowbreak envelope\_\allowbreak sound}, \texttt{dred\_\allowbreak dirty\_\allowbreak dep\_\allowbreak forces\_\allowbreak invalidation}):} Pairwise disjoint character guards ($g_1 \cap g_2 = \emptyset$) guarantee exact additive path counts (\texttt{bug5\_\allowbreak overlapping\_\allowbreak guards\_\allowbreak double\_\allowbreak count} witnesses double-counting under overlap) and sound integer $(1\pm\varepsilon)$ FPRAS envelopes \cite{meel2026symcount}; any edited BPE rule or schema dependency forces cache invalidation (\texttt{neg\_10\_\allowbreak stale\_\allowbreak dred\_\allowbreak mask\_\allowbreak after\_\allowbreak schema\_\allowbreak edit}, \texttt{rc=1}) while disjoint entries reuse cached masks safely (\texttt{dred\_\allowbreak disjoint\_\allowbreak dep\_\allowbreak allows\_\allowbreak reuse}).
+\end{enumerate}
+\end{theorem}
+
+\noindent Table~\ref{tab:tokencert_formal} summarizes all 67 Lean theorems, 10 negative controls, and 18 Z3 checks (9 theorem checks with SAT anti-vacuity + UNSAT negation, 6 bug witnesses \texttt{BUG1}--\texttt{BUG5} + under-width sharpness, and 3 Z3 synthesis/UNSAT-core checks).
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Complete formal verification inventory for \textbf{TokenCert} (\texttt{v1.0.0}): 5 Pure-\texttt{Init} Lean~4.37.0 modules (\texttt{67/67} audited theorems, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Classical.choice}), \texttt{10/10} failing negative controls (\texttt{rc=1}), and \texttt{18/18} Z3~\texttt{5.5.0} symbolic \& synthesis checks.}
+\label{tab:tokencert_formal}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lclll@{}}
+\toprule
+\jdheadrow
+\textbf{Module / Oracle} & \textbf{Count} & \textbf{Key Audited Theorems / Checks} & \textbf{Axioms / Status} & \textbf{Negative Controls (\texttt{rc=1})} \\
+\midrule
+\texttt{BPECanonicalAndSelfPair.lean} & 29 & \texttt{bpeEncode\_flatten}, \texttt{isCanonicalTiling\_unique}, \texttt{tc1a\_selfPair\_disjoint\_boundaries}, \texttt{tc1a\_refutes\_fixed\_lookbehind} & Constructive (\texttt{0 Classical.choice}) & \texttt{neg\_01\_selfpair\_claimed\_finite\_radius}, \texttt{neg\_05\_noncanonical\_tiling\_accepted} \\
+\texttt{ProductAutomatonRadiusAndCuts.lean} & 8 & \texttt{tc2a\_productDAG\_bounds\_origin\_radius}, \texttt{bug2\_cycle\_refutes\_dagRank}, \texttt{tc2b\_dense\_streaming\_cut\_window} & Constructive (\texttt{0 Classical.choice}) & \texttt{neg\_02\_product\_cycle\_ranked\_acyclic}, \texttt{neg\_03\_underwidth\_cut\_window\_certified} \\
+\texttt{StreamingCutSplicing.lean} & 8 & \texttt{tc3a\_certified\_cut\_splice\_eq}, \texttt{tc3b\_subsequential\_streaming\_commit}, \texttt{barrier\_symbol\_certifies\_cut}, \texttt{bug3\_uncertified\_splice\_desync} & Constructive (\texttt{0 Classical.choice}) & \texttt{neg\_04\_uncertified\_boundary\_splice\_equal} \\
+\texttt{ConstrainedDecodingGADAndSymbolicCount.lean} & 14 & \texttt{tc4a\_non\_degradation\_2610\_35328}, \texttt{tc4b\_gad\_exact\_odds\_preservation}, \texttt{tc5\_disjoint\_pair\_exact\_sum}, \texttt{dred\_dirty\_dep\_forces\_invalidation} & Constructive (\texttt{0 Classical.choice}) & \texttt{neg\_06..neg\_10} (dead end, GAD $3\times$, excl.\ GT, overlap, stale \texttt{DRed}) \\
+\texttt{CertificateCheckerAndSoundness.lean} & 8 & \texttt{checkRadiusMode\_sound}, \texttt{checkTokenCert\_sound}, \texttt{finiteRadiusCertWitness\_safe}, \texttt{infiniteSelfPairCertWitness\_safe} & Constructive (\texttt{0 Classical.choice}) & Covered via fail-closed checker rejection \\
+\texttt{verify\_tokencert\_z3.py} (Z3~5.5.0) & 18 & 9 laws (\texttt{TC1a}--\texttt{TC5}, \texttt{DRed}) + 6 witnesses (\texttt{BUG1}--\texttt{BUG5}) + 3 synth (DAG rank, cycle UNSAT core, splice cex) & \texttt{18/18 PASS} (SAT + UNSAT) & Anti-vacuity SAT + negation UNSAT on every law \\
+\midrule
+\textbf{Total Certified Surface} & \textbf{67+10+18} & \textbf{67 Lean thms + 10 neg.\ controls + 18 Z3 checks + 21 pytest tests} & \textbf{0 \texttt{sorryAx}, 0 \texttt{Classical.choice}} & \textbf{10/10 Lean \texttt{rc=1} + 12/12 red-team} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% ============================================================================
+\section{Systems Architecture: Zero-TCB C++20/AVX-512F Core and DRed Cache}
+\label{sec:systems}
+% ============================================================================
+
+To separate heavy witness discovery from safety-critical checking, TokenCert compiles a zero-dependency C++20 shared library (\texttt{csrc/tokencert\_core.\{h,cpp\}} $\to$ \texttt{tokencert\_core.dll}) exporting a frozen C-ABI with runtime CPUID dispatch (\texttt{tokencert\_has\_avx512f}) and bit-exact scalar fallbacks across four core routines:
+
+\begin{enumerate}
+  \item \textbf{512-Bit Token-Mask Intersect \& Population Count (\texttt{tokencert\_\allowbreak filter\_\allowbreak token\_\allowbreak mask\_\allowbreak avx512}):} Given two bitsets of $W$ 64-bit words (e.g., $W=2{,}051$ covering \texttt{131,264} vocabulary bits---a full \texttt{128K} LLM vocabulary plus an unaligned 3-word tail to test masked tail lanes), the kernel loads 8 \texttt{uint64\_t} words per cycle via \texttt{\_mm512\_\allowbreak loadu\_\allowbreak si512}, computes bitwise intersection via \texttt{\_mm512\_\allowbreak and\_\allowbreak si512}, stores the filtered mask, and accumulates exact allowed token counts using hardware \texttt{VPOPCNTDQ} (\texttt{\_mm512\_\allowbreak popcnt\_\allowbreak epi64} and \texttt{\_mm512\_\allowbreak reduce\_\allowbreak add\_\allowbreak epi64}), handling tails cleanly with \texttt{\_mm512\_\allowbreak maskz\_\allowbreak loadu\_\allowbreak epi64} and \texttt{\_mm512\_\allowbreak mask\_\allowbreak storeu\_\allowbreak epi64}.
+  \item \textbf{Product-Automaton DAG Rank Checker (\texttt{tokencert\_\allowbreak check\_\allowbreak product\_\allowbreak dag\_\allowbreak ranks\_\allowbreak avx512}):} Verifies $\mathrm{rank}[u] < \mathrm{rank}[v] \le R_L$ across 16 edges per iteration via \texttt{\_mm512\_\allowbreak i32gather\_\allowbreak epi32}, \texttt{\_mm512\_\allowbreak cmplt\_\allowbreak epu32\_\allowbreak mask}, and \texttt{\_mm512\_\allowbreak cmple\_\allowbreak epu32\_\allowbreak mask}, rejecting any invalid state index, cycle, or rank violation immediately.
+  \item \textbf{Cycle Witness, Cut-Window, and FIPS~180-4 SHA-256 Checkers:} Independently validates periodic cycle witnesses, dense window inequalities $W \ge R_L + R_R + 1$, and NIST FIPS~180-4 SHA-256 certificate digests in native C++ with zero OpenSSL or third-party dependencies.
+  \item \textbf{Incremental \texttt{DRed} Dependency Cache (\texttt{src/\allowbreak tokencert/\allowbreak dred\_\allowbreak cache.py}):} Tracks fine-grained bipartite dependencies between BPE merge rules / grammar productions and cached token-mask certificates. When $\delta = 1$ rule mutates, \texttt{DRed} invalidates and recomputes strictly the affected entry ($O(\delta)$) while incrementing the cache epoch so stale masks fail closed with \texttt{0} stale certificates ever served.
+\end{enumerate}
+
+Table~\ref{tab:tokencert_bench} reports sealed Cohort~B and Cohort~C measurements (\texttt{artifacts/\allowbreak phase1\_\allowbreak report.json}) on an AMD Ryzen~7 9800X3D strictly on CPU (\texttt{CUDA\_\allowbreak VISIBLE\_\allowbreak DEVICES="-1"}, Ollama \texttt{total\_\allowbreak size\_\allowbreak vram\_\allowbreak bytes = 0}). On the \texttt{131,264}-bit (\texttt{128K}+tail) token-mask workload (\texttt{32,857} allowed tokens), \texttt{AVX-512F}+\texttt{VPOPCNTDQ} completes in \textbf{$1.058\,\mu\mathrm{s}$} (\textbf{124.13~Gtokens/s}), achieving \textbf{$88.11\times$} speedup over Python ($93.18\,\mu\mathrm{s}$) and \textbf{$1.41\times$} over scalar C++20 ($1.492\,\mu\mathrm{s}$) with exact \texttt{0}-bit tail parity. On the \texttt{65,539}-edge, \texttt{4,096}-state product-DAG rank check, \texttt{AVX-512F} finishes in $32.18\,\mu\mathrm{s}$ (\textbf{$106.05\times$} vs.\ Python $3{,}412.2\,\mu\mathrm{s}$). Crucially, we report an honest microarchitectural finding: scalar C++20 completes the 4,096-state DAG check in $22.86\,\mu\mathrm{s}$ ($0.71\times$ relative ratio for AVX-512F vs.\ scalar) because random \texttt{vpgatherdd} indices from an L1-resident 16~KiB rank table incur higher gather micro-op latency than out-of-order scalar loads---confirming why TokenCert ships both bit-identical scalar and AVX-512F paths. Under Cohort~C \texttt{DRed} scaling, $\delta=1$ delta recertification stays flat at \textbf{$25.2\,\mu\mathrm{s}$} (64 rules, \textbf{$53.4\times$} vs.\ $1{,}345.6\,\mu\mathrm{s}$ full rebuild, 63 reused) and \textbf{$25.6\,\mu\mathrm{s}$} (128 rules, \textbf{$118.25\times$} vs.\ $3{,}027.3\,\mu\mathrm{s}$ full rebuild, 127 reused), serving \textbf{0} stale certificates.
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Sealed Cohort~B native C++20/\texttt{AVX-512F} and Cohort~C \texttt{DRed} incremental benchmarks (\texttt{artifacts/phase1\_report.json}, AMD Ryzen~7 9800X3D, \texttt{0~B} GPU). All paths maintain exact 0-bit and 0-stale-certificate parity.}
+\label{tab:tokencert_bench}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrcc@{}}
+\toprule
+\jdheadrow
+\textbf{Workload} & \textbf{Scale / Parameters} & \textbf{C++ AVX-512 ($\mu$s)} & \textbf{C++ Scalar ($\mu$s)} & \textbf{Python / Full ($\mu$s)} & \textbf{Speedup} & \textbf{Throughput / Reuse} & \textbf{Parity} \\
+\midrule
+\jdbestrow
+128K Token-Mask Filter & 131,264 bits (2,051 words, tail) & \textbf{1.058} & 1.492 & 93.18 (Py) & \textbf{88.11$\times$ Py} / \textbf{1.41$\times$ sc} & \textbf{124.13 Gtok/s} & Exact \\
+Product-DAG Rank Check & 4,096 states, 65,539 edges & 32.175 & \textbf{22.860} & 3,412.20 (Py) & \textbf{106.05$\times$ Py} (0.71$\times$ sc) & 2.04 Gedges/s (AVX) & Exact \\
+\texttt{DRed} $\delta=1$ Recert (64) & 64 rules (cold 1.548 ms) & --- & 25.20 (incr.) & 1,345.60 (full) & \textbf{53.40$\times$} vs.\ full & 63/64 reused & 0 stale \\
+\jdbestrow
+\texttt{DRed} $\delta=1$ Recert (128) & 128 rules (cold 2.716 ms) & --- & \textbf{25.60} (incr.) & 3,027.30 (full) & \textbf{118.25$\times$} vs.\ full & 127/128 reused & 0 stale \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% ============================================================================
+\section{Empirical Validation: Cohorts A--C and Red-Team Audit}
+\label{sec:eval}
+% ============================================================================
+
+\subsection{Cohort A: 4-Way Semantic-Fidelity Parity and 24 Canonical Benchmarks}
+
+To eliminate specification-to-implementation drift (the autoformalization semantic-faithfulness gap highlighted in \cite{hansen2026navier}), \texttt{lean/EmitGoldenVectors.lean} executes the verified Lean~4.37.0 definitions directly and emits SHA-256-sealed golden vectors (\texttt{3} SHA-256, \texttt{8} BPE, \texttt{3} self-pair, \texttt{7} product-DAG, and \texttt{13} top-level \texttt{TokenCert} vectors). Cohort~A verifies \textbf{100\% bit-exact 4-way parity} (\texttt{0} mismatches) across Lean~4.37.0, the compiled \texttt{AVX-512F} DLL, the pure-Python checker mirror, and a live prepend-fuzzer plus grammar-tree rejection sampler (\texttt{0/347} golden fuzzer desyncs; empirical GAD rejection error $\le 0.0015$ reproducing the exact $3.0015\times$ local-masking bias).
+
+Across all \textbf{24/24} Cohort~A canonical benchmarks (spanning \texttt{2,364} fuzzed certified cuts with \textbf{0} desyncs), TokenCert verifies: (i)~8 finite-DAG dictionaries including HuggingFace \texttt{merges.txt} and \texttt{tiktoken} loaders ($R_L \in \{0, 1\}$, $W \in [2, 6]$); (ii)~5 infinite self-pair dictionaries including \texttt{cl100k}/\texttt{o200k}/\texttt{Llama~3} merge~\#1, \texttt{GPT-2} merge~\#42, cascading indentation spaces, zero-run self-pairs, and multi-character self-pairs (every forged finite-radius claim rejected); (iii)~2 zero-self-pair non-ordering periodic cycles (length 3 and length 4); (iv)~\texttt{BUG3} uncertified splice blocking; (v)~\texttt{+FC} non-degradation ($p^\star = 1/8 \to 5/24$, exact $5/3\times$ boost) and \texttt{BUG4a} dead-end rejection (dead-end mass $1/2$); (vi)~\texttt{BUG4b} $3.00\times$ local-masking bias ($\mathrm{TV}=1/3$, $\mathrm{KL}=0.2939$) and deep JSON-schema GAD alignment ($2.50\times$ local bias); and (vii)~3 disjoint symbolic-NFA exact counts (\texttt{65,536}, \texttt{33,696}, \texttt{72}) matching FPRAS envelopes alongside \texttt{BUG5} overlapping-guard rejection.
+
+\subsection{Cohort B: Read-Only Channel-1 RAG Chunking and 128K Schema Masks}
+
+Cohort~B audits a modeled read-only Markdown/Code RAG corpus (\texttt{6} documents, strictly read-only) under fixed-window byte chunking vs.\ TokenCert certified cut barriers (Table~\ref{tab:tokencert_hippo}). On \texttt{cl100k\_prefix} and \texttt{gpt2\_prefix}, naive fixed-window chunking incurs \textbf{17.02\%} (\texttt{8/47}) and \textbf{23.40\%} (\texttt{11/47}) splice desyncs respectively (\texttt{19/141} overall, $13.48\%$), whereas the self-pair-free \texttt{finite\_dag\_code} dictionary incurs \texttt{0/47} ($0.0\%$). Inserting TokenCert certified barrier cuts eliminates every single desync (\textbf{0/137} across all three dictionaries, \texttt{100.0\%} bit-exact). Simultaneously, the Channel-1 JSON-schema audit validates a full \texttt{131,072}-bit vocabulary mask (\texttt{2,027} valid schema tokens) on \texttt{AVX-512F}, rejecting both dead-end empty masks and excluded ground-truth tokens fail-closed.
+
+\begin{table}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Cohort~B read-only Channel-1 RAG chunking audit (\texttt{6} Markdown/Code docs). Self-pair dictionaries suffer 17\%--23\% naive fixed-window desyncs; TokenCert eliminates all 19 desyncs (\texttt{0/137}).}
+\label{tab:tokencert_hippo}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\jdheadrow
+\textbf{BPE Dictionary} & \textbf{Naive Cuts} & \textbf{Naive Desyncs} & \textbf{Cert.\ Cuts} & \textbf{Cert.\ Desyncs} \\
+\midrule
+\texttt{cl100k\_prefix} & 47 & 8 (17.02\%) & 45 & \textbf{0 (0.0\%)} \\
+\texttt{gpt2\_prefix} & 47 & 11 (23.40\%) & 45 & \textbf{0 (0.0\%)} \\
+\texttt{finite\_dag\_code} & 47 & 0 (0.00\%) & 47 & \textbf{0 (0.0\%)} \\
+\midrule
+\jdbestrow
+\textbf{All (6 Docs)} & \textbf{141} & \textbf{19 (13.48\%)} & \textbf{137} & \textbf{0 (0.0\%)} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Cohort C: 12-Attack Adversarial Red-Team Matrix (Python + MCP)}
+
+Every threat class \texttt{ATK-01}--\texttt{ATK-12} is executed end-to-end against both the Python drop-in API (\texttt{certify\_dictionary}, \texttt{safe\_splice}, \texttt{certify\_constrained\_mask}) and the stdio JSON-RPC~2.0 MCP server (\texttt{python -m tokencert mcp-serve}). All \textbf{12/12} attacks fail closed on both surfaces (Table~\ref{tab:tokencert_redteam}).
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.05}
+\caption{Cohort~C adversarial red-team matrix (\texttt{artifacts/phase1\_report.json}): \texttt{12/12} attacks blocked fail-closed across both Python drop-in shims and the strict JSON-RPC~2.0 MCP server.}
+\label{tab:tokencert_redteam}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\jdheadrow
+\textbf{Attack ID} & \textbf{Adversarial Payload / Forgery Attempt} & \textbf{Python Shim} & \textbf{MCP JSON-RPC} \\
+\midrule
+\texttt{ATK-01} / \texttt{ATK-02} & Self-pair $(t,t)\to tt$ (\texttt{BUG1}) or non-self-pair periodic $\mathcal{P}_D$ cycle (\texttt{BUG2}) claimed finite radius & Blocked & Blocked \\
+\texttt{ATK-03} / \texttt{ATK-04} & Forged topological DAG rank ($\mathrm{rank}[u]\ge\mathrm{rank}[v]$) or under-width cut window ($W < R_L+R_R+1$) & Blocked & Blocked \\
+\texttt{ATK-05} / \texttt{ATK-06} & Uncertified chunk splice splitting mergeable pair (\texttt{BUG3}) or non-canonical BPE tiling & Blocked & Blocked \\
+\texttt{ATK-07} / \texttt{ATK-08} & Constrained-decoding dead-end empty mask ($Z=0$, \texttt{BUG4a}) or naive $3\times$-biased mask claimed GAD-exact (\texttt{BUG4b}) & Blocked & Blocked \\
+\texttt{ATK-09} / \texttt{ATK-10} & Constraint excluding ground truth ($Y^\star \notin \mathcal{Y}_{\mathcal{C}}$) or overlapping symbolic-NFA guards summed additively (\texttt{BUG5}) & Blocked & Blocked \\
+\texttt{ATK-11} / \texttt{ATK-12} & Stale \texttt{DRed} cached bitset after schema edit, or tampered SHA-256 / unknown JSON key / forged popcount & Blocked & Blocked \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% ============================================================================
+\section{Honest Scope Boundaries and Future Directions}
+\label{sec:boundaries}
+% ============================================================================
+
+\begin{jdcallout}{Honest Scientific \& Systems Scope Boundaries (\texttt{v1.0.0})}
+\begin{enumerate}
+  \item \textbf{Pre-Tokenization Regex Layer:} TokenCert's formal BPE semantics (\texttt{TC1a}--\texttt{TC3b}) model stagewise byte-level merge dictionaries over arbitrary finite alphabets; production tokenizers (\texttt{tiktoken}/\texttt{HuggingFace}) precede BPE with regex pre-tokenization boundaries (whitespace/punctuation splits), which act as additional barrier symbols when certified explicitly in the wrapper.
+  \item \textbf{Finite Grammar Trees for Exact GAD:} Exact bottom-up rational suffix-mass verification (\texttt{TC4b}) certifies bounded-depth finite grammar trees and DFA/symbolic-NFA fragments; infinite-horizon autoregressive LLM suffix masses $Z(w)$ remain intractable without sampling or approximate neural estimators \cite{park2024gad}.
+  \item \textbf{AVX-512F Gather vs.\ L1 Scalar Trade-Off:} On the 4,096-state product-DAG check, \texttt{AVX-512F} \texttt{vpgatherdd} ($32.18\,\mu\mathrm{s}$) trails L1-resident scalar C++20 ($22.86\,\mu\mathrm{s}$, $0.71\times$) while still outperforming Python by $106.05\times$; conversely, contiguous 128K-vocabulary mask filtering achieves clear SIMD dominance ($1.41\times$ vs.\ scalar, $88.11\times$ vs.\ Python, \texttt{124.13~Gtok/s}).
+  \item \textbf{CPU-Only Verification Scope:} All \texttt{v1.0.0} benchmarks run strictly on CPU (\texttt{0~B} GPU) against modeled Markdown/Code RAG documents and 128K JSON-schema masks; integrating live GPU logit-mask kernels into vLLM/SGLang serving loops is deferred to future work.
+\end{enumerate}
+\end{jdcallout}
+
+\begin{naturemethods}
+\methodssection{Verification, Differential Parity, and Benchmarking Protocol}
+\methodssub{4-way differential harness} Lean~4.37.0 (\texttt{lean/EmitGoldenVectors.lean}) emits canonical JSON test vectors (\texttt{3} FIPS~180-4 SHA-256 digests, \texttt{8} BPE traces, \texttt{3} self-pair obstructions, \texttt{7} product-DAG / cycle witnesses, and \texttt{13} composite \texttt{TokenCert} certificates) sealed by a file-level SHA-256 hash. Both \texttt{tokencert\_\allowbreak core.dll} (\texttt{AVX-512F} + scalar paths) and the pure-Python reference engine replay every vector with \texttt{0} bit-level mismatches, followed by randomized fuzzing across all \texttt{24} Cohort~A cases (\texttt{8} finite DAGs, \texttt{5} self-pair infinite dictionaries, \texttt{2} periodic cycles, \texttt{1} streaming splice check, \texttt{2} constrained-decoding cases, \texttt{2} GAD trees, and \texttt{4} symbolic-NFA counting grammars; \texttt{0/2,364} certified splice desyncs).
+\methodssub{CPU-only microbenchmark discipline} All Cohort~B/C timings run on an AMD Ryzen~7 9800X3D with \texttt{CUDA\_\allowbreak VISIBLE\_\allowbreak DEVICES="-1"} and verified Ollama VRAM allocation of \texttt{0~B}, using warm median timings and unaligned 64-bit tail masks (\texttt{2,051} words = \texttt{131,264} bits) so tail-lane masking is exercised in every run.
+
+\begin{jdreportingcard}
+  \jdreportrow{Hardware \& Policy}{CPU-only (\texttt{CUDA\_\allowbreak VISIBLE\_\allowbreak DEVICES="-1"}, \texttt{0~B} GPU); AMD Ryzen~7 9800X3D, MSVC C++20 \texttt{AVX-512F}+\texttt{VPOPCNTDQ} DLL.}
+  \jdreportrow{Formal Proofs}{67 Pure-\texttt{Init} Lean~4.37.0 theorems (5 modules, 0~Mathlib, 0~\texttt{sorryAx}, 0~\texttt{Classical.choice}), 10/10 failing neg.\ controls (\texttt{rc=1}), 18/18 Z3~5.5.0 checks.}
+  \jdreportrow{Parity \& Engines}{4-way bit-exact parity (3-way SHA-256, 0/2,364 fuzzed desyncs); 128K mask $1.058\,\mu\mathrm{s}$ (124.13~Gtok/s, $88.11\times$ Py); \texttt{DRed} $\delta=1$ $118.25\times$ (128 rules).}
+  \jdreportrow{Empirical \& Security}{24/24 Cohort~A pass; Channel-1 RAG 19 naive desyncs $\to$ 0/137 certified; 12/12 red-team attacks blocked (Python + MCP); 21/21 pytest, 0 ruff/ty diagnostics.}
+\end{jdreportingcard}
+
+\natavail{Reproducibility and CLI verification}{All Lean proofs, golden vectors, Z3 checks, C++20/\texttt{AVX-512F} benchmarks, and tests reproduce strictly on CPU via \texttt{lake -d lean build TokenCert}, \texttt{lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean}, \texttt{uv run --no-sync python proofs/symbolic/verify\_\allowbreak tokencert\_\allowbreak z3.py}, \texttt{uv run --no-sync python bench/run\_\allowbreak all\_\allowbreak cohorts.py}, and \texttt{uv run --no-sync python -m pytest -v}.}
+
+\natavail{Code, proof, and data availability}{All source code, Pure-\texttt{Init} Lean~4.37.0 proofs, failing negative controls, C++20/\texttt{AVX-512F} core, Lean-emitted golden vectors (\texttt{artifacts/\allowbreak golden\_\allowbreak vectors.json}), and sealed \texttt{phase1\_\allowbreak report.json} receipts are archived at \mbox{\url{https://github.com/inSeas0n/tokencert-frontier}} (Zenodo Version DOI \mbox{\href{https://doi.org/10.5281/zenodo.25314306}{10.5281/zenodo.25314306}}; Concept DOI \mbox{\href{https://doi.org/10.5281/zenodo.25314305}{10.5281/zenodo.25314305}}~\cite{endres2026tokencert}). Code is licensed under MIT, formal proofs and golden vectors under CC0-1.0, and this manuscript under CC-BY-4.0.}
+
+\natavail{Author, AI assistance, and affiliation disclaimer}{Authored by Jordan~D.\ Endres (Independent Researcher, ORCID \mbox{\href{https://orcid.org/0009-0007-1081-324X}{0009-0007-1081-324X}}, \mbox{\url{https://jordanendres.com}}). Developed with AI assistance from Gemini~4 Neon~xHigh; all 67 Lean~4.37.0 theorems, 10 failing negative controls, 18 Z3~5.5.0 checks, C++20/\texttt{AVX-512F} parity benchmarks, 4-way differential checks, and 21 pytest suites were independently machine-verified by the author on CPU. This work is independent research by Jordan~D.\ Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. Preprints are self-published independent technical reports; any references to Gemini or Google products denote third-party tools used or evaluated, and all trademarks belong to their respective owners.}
+\end{naturemethods}
+
+{\footnotesize
+\begin{thebibliography}{99}
+\balance
+\bibitem{sennrich2016bpe}
+R.~Sennrich, B.~Haddow, and A.~Birch, ``Neural machine translation of rare words with subword units,'' in \emph{Proc.\ 54th Annual Meeting of the ACL}, 2016, pp.~1715--1725.
+
+\bibitem{nidhogg2026leftripple}
+N.~Nidh\"{o}gg, ``The left ripple of Byte-Pair Encoding: Certified lookbehind for every dictionary,'' \emph{arXiv preprint arXiv:2611.13061}, 2026.
+
+\bibitem{nguyen2026constrained}
+N.~T.~H. Nguyen, A.~Silva, A.~Aghasaryan, and M.~Alam, ``Constrained decoding: Harmful or beneficial? Revisiting its impact on LLM performance,'' \emph{arXiv preprint arXiv:2610.35328}, 2026.
+
+\bibitem{park2024gad}
+K.~Park, J.~Wang, T.~Berg-Kirkpatrick, N.~Polikarpova, and L.~D'Antoni, ``Grammar-aligned decoding,'' \emph{Advances in Neural Information Processing Systems (NeurIPS)}, arXiv:2405.21047, 2024.
+
+\bibitem{meel2026symcount}
+K.~S. Meel, U.~Mathur, and A.~de~Colnet, ``Approximate counting for symbolic automata,'' \emph{arXiv preprint arXiv:2611.37245}, 2026.
+
+\bibitem{hansen2026navier}
+``Navier--Stokes lost in translation: Why Lean verification of AI autoformalisation does not guarantee correct natural language proofs,'' \emph{arXiv preprint arXiv:2610.08144}, Oct.\ 2026.
+
+\bibitem{gupta1993dred}
+A.~Gupta, I.~S. Mumick, and V.~S. Subrahmanian, ``Maintaining views incrementally,'' in \emph{Proc.\ ACM SIGMOD Int.\ Conf.\ Management of Data}, 1993, pp.~157--166.
+
+\bibitem{demoura2021lean4}
+L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{CADE-28}, LNCS vol.~12699, Springer, 2021, pp.~625--635.
+
+\bibitem{demoura2008z3}
+L.~de~Moura and N.~Bj{\o}rner, ``Z3: An efficient SMT solver,'' in \emph{TACAS}, LNCS vol.~4963, Springer, 2008, pp.~337--340.
+
+\bibitem{nist2015sha}
+National Institute of Standards and Technology, ``Secure Hash Standard (SHS),'' \emph{FIPS PUB 180-4}, Aug.\ 2015.
+
+\bibitem{endres2026tokencert}
+J.~D. Endres, ``TokenCert (\texttt{v1.0.0}): Proof-Carrying BPE Left-Ripple Lookbehind Radius, Safe Streaming Cut Splicing \& Grammar-Aligned Constrained-Decoding Certifier,'' Zenodo, Dec.\ 2026, doi:10.5281/zenodo.25314306.
+\end{thebibliography}
+}
+
+\end{document}

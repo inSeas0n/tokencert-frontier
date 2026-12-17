@@ -10,6 +10,8 @@
 > **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar II · Silicon & ML](https://jordanendres.com/systems) · `LLM Runtime & Inference` · Related: [`SphereLUT`](https://github.com/inSeas0n/SphereLUT) · [`cover-ttc`](https://github.com/inSeas0n/cover-ttc) · [`dred-egglog`](https://github.com/inSeas0n/dred-egglog) · [`grassmann-lora`](https://github.com/inSeas0n/grassmann-lora) · [Agent Index](llms.txt) · [Full Catalog](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
 <!-- fleet:constellation:end -->
 
+> **Preprint (7 pp, CC-BY-4.0):** [Monograph & BibTeX](https://jordanendres.com/papers/tokencert-frontier) · [Preprint PDF](https://jordanendres.com/papers/tokencert-frontier.pdf) · TeX in [`paper/`](paper/main.tex)
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25314306.svg)](https://doi.org/10.5281/zenodo.25314306)
 
 # TokenCert (`v1.0.0`)
