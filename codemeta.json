@@ -35,5 +35,6 @@
     "grammar-aligned decoding",
     "symbolic automata",
     "AVX-512"
-  ]
+  ],
+  "identifier": "https://doi.org/10.5281/zenodo.25314306"
 }

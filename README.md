@@ -10,6 +10,8 @@
 > **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar II · Silicon & ML](https://jordanendres.com/systems) · `LLM Runtime & Inference` · Related: [`SphereLUT`](https://github.com/inSeas0n/SphereLUT) · [`cover-ttc`](https://github.com/inSeas0n/cover-ttc) · [`dred-egglog`](https://github.com/inSeas0n/dred-egglog) · [`grassmann-lora`](https://github.com/inSeas0n/grassmann-lora) · [Agent Index](llms.txt) · [Full Catalog](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
 <!-- fleet:constellation:end -->
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25314306.svg)](https://doi.org/10.5281/zenodo.25314306)
+
 # TokenCert (`v1.0.0`)
 
 **Proof-Carrying BPE Left-Ripple Lookbehind Radius, Safe Streaming Cut Splicing & Grammar-Aligned Constrained-Decoding Certifier**
